@@ -1,28 +1,55 @@
+// class Solution {
+//     public static long gcd(long a,long b){
+//         while(b!=0){
+//             long t=b;
+//             b=a%b;
+//             a=t;
+//         }
+//         return a;
+//     }
+//     public static long lcm(long a,long b){
+//         return (a/gcd(a,b))*b;
+//     }
+//     public int maxLength(int[] nums) {
+//         int m=1;
+//         for(int j=0;j<nums.length;j++){
+//         long r=nums[j],l=nums[j],p=nums[j];
+//         for(int i=j;i<nums.length;i++){
+//           if(i!=j) { r=gcd(r,nums[i]);
+//             l=lcm(l,nums[i]);
+//             p*=nums[i];}
+//         if(p==r*l){
+//             m=Math.max(m,i-j+1);
+//         }
+//         }
+//         }
+//         return m;
+//     }
+// }
 class Solution {
-    public static long gcd(long a,long b){
-        while(b!=0){
-            long t=b;
-            b=a%b;
-            a=t;
-        }
-        return a;
-    }
-    public static long lcm(long a,long b){
-        return (a/gcd(a,b))*b;
-    }
     public int maxLength(int[] nums) {
-        int m=1;
-        for(int j=0;j<nums.length;j++){
-        long r=nums[j],l=nums[j],p=nums[j];
-        for(int i=j;i<nums.length;i++){
-          if(i!=j) { r=gcd(r,nums[i]);
-            l=lcm(l,nums[i]);
-            p*=nums[i];}
-        if(p==r*l){
-            m=Math.max(m,i-j+1);
+        final int[] MASKS = {0, 0, 1, 2, 1, 4, 3, 8, 1, 2, 5};
+
+        int res = Math.min(nums.length, 2);
+        int window_mask = 0;
+        int start = 0;
+
+        for (int end = 0; end < nums.length; end++) {
+            int m = MASKS[nums[end]];
+
+            while ((window_mask & m) != 0) {
+                window_mask ^= MASKS[nums[start]];
+                start++;
+            }
+
+            window_mask |= m;
+
+            int curr_len = end - start + 1;
+            if (curr_len > res) {
+                res = curr_len;
+            }
         }
-        }
-        }
-        return m;
+
+        return res;
     }
 }
